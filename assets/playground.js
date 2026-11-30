@@ -108,6 +108,44 @@
     G.forBlock.py_round = (b) => [`round(${v(b, "VALUE", O.NONE) || "0"}, ${b.getFieldValue("DIGITS")})`, O.FUNCTION_CALL];
     G.forBlock.py_format = (b) => [`f"{${v(b, "VALUE", O.NONE) || "0"}:.${b.getFieldValue("DIGITS")}f}"`, O.ATOMIC];
 
+
+    // print( ค่า1 , ค่า2 , ... ) — กด ⊕ เพิ่มช่อง / ⊖ ลบช่อง
+    const svgBtn = (sign) => "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20'><circle cx='10' cy='10' r='9' fill='white' fill-opacity='0.95'/><path d='M5.5 10h9${sign === "+" ? "M10 5.5v9" : ""}' stroke='%23C1132F' stroke-width='2.4' stroke-linecap='round'/></svg>`).replace(/%2523/g, "%23");
+    const resize = (block, n) => {
+      const before = JSON.stringify(block.saveExtraState());
+      block.itemCount_ = Math.max(1, Math.min(8, n));
+      block.updateShape_();
+      B.Events.fire(new (B.Events.get(B.Events.BLOCK_CHANGE))(block, "mutation", null, before, JSON.stringify(block.saveExtraState())));
+    };
+    B.Blocks.py_printn = {
+      init() {
+        this.itemCount_ = 1;
+        this.setStyle("io_blocks");
+        this.setPreviousStatement(true); this.setNextStatement(true); this.setInputsInline(true);
+        this.setTooltip("แสดงผลออกทางหน้าจอ · กด ⊕ เพื่อเพิ่มค่าที่จะแสดง (คั่นด้วยจุลภาค) · กด ⊖ เพื่อลบ");
+        this.updateShape_();
+      },
+      saveExtraState() { return { itemCount: this.itemCount_ }; },
+      loadExtraState(st) { this.itemCount_ = st.itemCount || 1; this.updateShape_(); },
+      updateShape_() {
+        if (this.getInput("TAIL")) this.removeInput("TAIL");
+        let i = 0;
+        while (this.getInput("ITEM" + i)) i++;
+        for (let k = i - 1; k >= this.itemCount_; k--) this.removeInput("ITEM" + k);
+        for (let k = 0; k < this.itemCount_; k++) {
+          if (!this.getInput("ITEM" + k)) this.appendValueInput("ITEM" + k).appendField(k === 0 ? "print(" : ",");
+        }
+        const tail = this.appendDummyInput("TAIL").appendField(")");
+        tail.appendField(new B.FieldImage(svgBtn("+"), 20, 20, "เพิ่มช่อง", (f) => resize(f.getSourceBlock(), f.getSourceBlock().itemCount_ + 1)));
+        if (this.itemCount_ > 1) tail.appendField(new B.FieldImage(svgBtn("-"), 20, 20, "ลบช่อง", (f) => resize(f.getSourceBlock(), f.getSourceBlock().itemCount_ - 1)));
+      }
+    };
+    G.forBlock.py_printn = (b) => {
+      const items = [];
+      for (let k = 0; k < b.itemCount_; k++) { const c = G.valueToCode(b, "ITEM" + k, O.NONE); if (c) items.push(c); }
+      return `print(${items.join(", ")})\n`;
+    };
+
     // ไม่ต้องประกาศตัวแปร "x = None" ไว้ด้านบนของโค้ด
     const finish = G.finish.bind(G);
     G.finish = function (code) { delete this.definitions_["variables"]; return finish(code); };
@@ -137,8 +175,10 @@
   const sh = (type, fields) => ({ shadow: { type, fields } });
   const TOOLBOX = {
     io: { kind: "category", name: "รับ-แสดงผล", categorystyle: "io_category", contents: [
-      { kind: "block", type: "py_print", inputs: { VALUE: sh("text", { TEXT: "สวัสดี" }) } },
-      { kind: "block", type: "py_comma" },
+      { kind: "label", text: "แสดงผล — กด ⊕ เพิ่มช่อง  ⊖ ลบช่อง" },
+      { kind: "block", type: "py_printn", extraState: { itemCount: 1 }, inputs: { ITEM0: sh("text", { TEXT: "สวัสดี" }) } },
+      { kind: "block", type: "py_printn", extraState: { itemCount: 2 }, inputs: { ITEM0: sh("text", { TEXT: "ผลลัพธ์ =" }) } },
+      { kind: "label", text: "รับข้อมูล" },
       { kind: "block", type: "py_input", inputs: { PROMPT: sh("text", { TEXT: "กรอกค่า: " }) } },
       { kind: "label", text: "แปลงชนิดข้อมูล" },
       { kind: "block", type: "py_convert", fields: { TYPE: "float" }, inputs: { VALUE: { block: { type: "py_input", inputs: { PROMPT: sh("text", { TEXT: "กรอกค่า: " }) } } } } },
