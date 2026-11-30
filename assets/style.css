@@ -605,3 +605,11 @@ a.pgcard:hover::before { width: 100%; }
   .tabs { justify-content: flex-start; flex: 1; overflow-x: auto; }
   .tab { padding: 8px 8px; font-size: 13.5px; }
 }
+.pg-wsbar .tip { font-size: 12px; color: var(--gray-2); font-weight: 400; }
+@media (max-width: 760px) { .pg-wsbar .tip { display: none; } }
+.pg-ws .blocklyFlyoutLabelText { font-size: 12.5px; fill: #6E6E73; font-weight: 500; }
+.pg-wsbar > * { white-space: nowrap; }
+.pg-wsbar .tip { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.pg-wsbar .sp { display: none; }
+.pg-wsbar .saved { margin-left: auto; }
+@media (max-width: 1180px) { .pg-wsbar .saved { display: none; } .pg-wsbar .btn { margin-left: auto; } }

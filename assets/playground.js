@@ -139,12 +139,19 @@
     ] },
     vars: { kind: "category", name: "ตัวแปร", categorystyle: "var_category", custom: "VARIABLE" },
     math: { kind: "category", name: "คำนวณ", categorystyle: "math_category", contents: [
+      { kind: "label", text: "ตัวเลข" },
       { kind: "block", type: "math_number", fields: { NUM: 0 } },
-      { kind: "block", type: "math_arithmetic", fields: { OP: "ADD" }, inputs: { A: sh("math_number", { NUM: 1 }), B: sh("math_number", { NUM: 1 }) } },
-      { kind: "block", type: "math_arithmetic", fields: { OP: "MULTIPLY" }, inputs: { A: sh("math_number", { NUM: 2 }), B: sh("math_number", { NUM: 3 }) } },
-      { kind: "block", type: "py_intdiv", fields: { OP: "//" }, inputs: { A: sh("math_number", { NUM: 17 }), B: sh("math_number", { NUM: 5 }) } },
-      { kind: "block", type: "py_intdiv", fields: { OP: "%" }, inputs: { A: sh("math_number", { NUM: 17 }), B: sh("math_number", { NUM: 5 }) } },
-      { kind: "block", type: "py_round", inputs: { VALUE: sh("math_number", { NUM: 3.14159 }) } }
+      { kind: "label", text: "บวก ลบ คูณ หาร ยกกำลัง — ลากตัวแปรหรือตัวเลขมาใส่ช่องว่าง" },
+      { kind: "block", type: "math_arithmetic", fields: { OP: "ADD" } },
+      { kind: "block", type: "math_arithmetic", fields: { OP: "MINUS" } },
+      { kind: "block", type: "math_arithmetic", fields: { OP: "MULTIPLY" } },
+      { kind: "block", type: "math_arithmetic", fields: { OP: "DIVIDE" } },
+      { kind: "block", type: "math_arithmetic", fields: { OP: "POWER" } },
+      { kind: "label", text: "หารปัดเศษลง ( // ) และเศษจากการหาร ( % )" },
+      { kind: "block", type: "py_intdiv", fields: { OP: "//" } },
+      { kind: "block", type: "py_intdiv", fields: { OP: "%" } },
+      { kind: "label", text: "ปัดเศษทศนิยม" },
+      { kind: "block", type: "py_round" }
     ] },
     text: { kind: "category", name: "ข้อความ", categorystyle: "text_category", contents: [
       { kind: "block", type: "text", fields: { TEXT: "ข้อความ" } },
@@ -255,7 +262,7 @@
         <div class="pg-main">
           <div class="pg-wswrap">
             <div class="pg-wsbar">
-              <span>พื้นที่ต่อบล็อก</span>
+              <span>พื้นที่ต่อบล็อก</span><span class="tip">ลากบล็อกไปใส่ช่องว่างเพื่อซ้อนกัน · คลิก ▾ เพื่อเปลี่ยนตัวเลือก</span>
               <span class="sp"></span>
               <span class="saved" id="pgSaved"></span>
               <button class="btn sm" type="button" id="pgClear" title="ลบบล็อกทั้งหมด">ล้างบล็อก</button>
