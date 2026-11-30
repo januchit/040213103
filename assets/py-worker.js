@@ -3,7 +3,11 @@ import { loadPyodide } from "./vendor/pyodide/pyodide.mjs";
 
 let py = null;
 const ready = (async () => {
-  py = await loadPyodide({ indexURL: new URL("vendor/pyodide/", self.location.href).href });
+  py = await loadPyodide({
+    indexURL: new URL("vendor/pyodide/", self.location.href).href,
+    // แพ็กเกจเสริม (เช่น NumPy) โหลดจาก CDN ของ Pyodide เมื่อใช้งานครั้งแรก
+    packageBaseUrl: "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/"
+  });
   py.runPython(`
 import builtins, sys
 def __make_input(js_prompt, js_next, js_echo):
@@ -35,6 +39,11 @@ onmessage = async (ev) => {
   py.globals.get("builtins").input = inp;
   mk.destroy();
   try {
+    if (/\bnumpy\b/.test(code) && !self.__np) {
+      send("prompt", "(กำลังโหลด NumPy ครั้งแรก…)\n");
+      await py.loadPackage("numpy", { messageCallback: () => {}, errorCallback: () => {} });
+      self.__np = true;
+    }
     // ล้างตัวแปรจากการรันครั้งก่อน
     py.runPython("for __k in [k for k in globals() if not k.startswith('__') and k not in ('builtins','sys')]: del globals()[__k]");
     await py.runPythonAsync(code);
