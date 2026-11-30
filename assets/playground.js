@@ -62,6 +62,8 @@
   /* ---------------- บล็อก ---------------- */
   function defineBlocks() {
     const B = window.Blockly, G = window.python.pythonGenerator, O = window.python.Order;
+    // ให้ปล่อยบล็อกแล้วต่อติดง่ายขึ้น
+    if (B.config) { B.config.snapRadius = 48; B.config.connectingSnapRadius = 72; }
     // ปรับคำแปลภาษาไทยของ Blockly ให้ตรงความหมาย
     Object.assign(B.Msg, {
       VARIABLES_SET: "กำหนด %1 เป็น %2",
@@ -83,9 +85,12 @@
         output: null, inputsInline: true, style: "convert_blocks", tooltip: "แปลงชนิดข้อมูล: float = ทศนิยม, int = จำนวนเต็ม, str = ข้อความ" },
       { type: "py_comma", message0: "%1 , %2", args0: [{ type: "input_value", name: "A" }, { type: "input_value", name: "B" }],
         output: null, inputsInline: true, style: "io_blocks", tooltip: "คั่นหลายค่าใน print( ) ด้วยเครื่องหมายจุลภาค" },
-      { type: "py_intdiv", message0: "%1 %2 %3",
+      { type: "py_arith", message0: "⠿ %1 %2 %3",
+        args0: [{ type: "input_value", name: "A" }, { type: "field_dropdown", name: "OP", options: [["+", "ADD"], ["−", "MINUS"], ["×", "MULTIPLY"], ["÷", "DIVIDE"], ["** (ยกกำลัง)", "POWER"]] }, { type: "input_value", name: "B" }],
+        output: "Number", inputsInline: true, style: "math_blocks", tooltip: "บวก ลบ คูณ หาร ยกกำลัง · จับที่ ⠿ หรือเครื่องหมายเพื่อลากทั้งบล็อก" },
+      { type: "py_intdiv", message0: "⠿ %1 %2 %3",
         args0: [{ type: "input_value", name: "A", check: "Number" }, { type: "field_dropdown", name: "OP", options: [["//", "//"], ["%", "%"]] }, { type: "input_value", name: "B", check: "Number" }],
-        output: "Number", inputsInline: true, style: "math_blocks", tooltip: "// = หารแล้วปัดเศษลง,  % = เศษจากการหาร" },
+        output: "Number", inputsInline: true, style: "math_blocks", tooltip: "// = หารแล้วปัดเศษลง,  % = เศษจากการหาร · จับที่ ⠿ เพื่อลากทั้งบล็อก" },
       { type: "py_round", message0: "round( %1 , %2 )", args0: [{ type: "input_value", name: "VALUE" }, { type: "field_number", name: "DIGITS", value: 2, min: 0, max: 10, precision: 1 }],
         output: "Number", inputsInline: true, style: "math_blocks", tooltip: "ปัดเศษให้เหลือทศนิยมตามจำนวนตำแหน่ง" },
       { type: "py_format", message0: "จัดรูปแบบ %1 ทศนิยม %2 ตำแหน่ง", args0: [{ type: "input_value", name: "VALUE" }, { type: "field_number", name: "DIGITS", value: 2, min: 0, max: 10, precision: 1 }],
@@ -97,6 +102,8 @@
     G.forBlock.py_input = (b) => [`input(${v(b, "PROMPT", O.NONE)})`, O.FUNCTION_CALL];
     G.forBlock.py_convert = (b) => [`${b.getFieldValue("TYPE")}(${v(b, "VALUE", O.NONE)})`, O.FUNCTION_CALL];
     G.forBlock.py_comma = (b) => [`${v(b, "A", O.NONE) || "None"}, ${v(b, "B", O.NONE) || "None"}`, O.NONE];
+    const ARITH = { ADD: [" + ", O.ADDITIVE], MINUS: [" - ", O.ADDITIVE], MULTIPLY: [" * ", O.MULTIPLICATIVE], DIVIDE: [" / ", O.MULTIPLICATIVE], POWER: [" ** ", O.EXPONENTIATION] };
+    G.forBlock.py_arith = (b) => { const [op, ord] = ARITH[b.getFieldValue("OP")]; return [`${v(b, "A", ord) || "0"}${op}${v(b, "B", ord) || "0"}`, ord]; };
     G.forBlock.py_intdiv = (b) => [`${v(b, "A", O.MULTIPLICATIVE) || "0"} ${b.getFieldValue("OP")} ${v(b, "B", O.MULTIPLICATIVE) || "1"}`, O.MULTIPLICATIVE];
     G.forBlock.py_round = (b) => [`round(${v(b, "VALUE", O.NONE) || "0"}, ${b.getFieldValue("DIGITS")})`, O.FUNCTION_CALL];
     G.forBlock.py_format = (b) => [`f"{${v(b, "VALUE", O.NONE) || "0"}:.${b.getFieldValue("DIGITS")}f}"`, O.ATOMIC];
@@ -141,12 +148,13 @@
     math: { kind: "category", name: "คำนวณ", categorystyle: "math_category", contents: [
       { kind: "label", text: "ตัวเลข" },
       { kind: "block", type: "math_number", fields: { NUM: 0 } },
-      { kind: "label", text: "บวก ลบ คูณ หาร ยกกำลัง — ลากตัวแปรหรือตัวเลขมาใส่ช่องว่าง" },
-      { kind: "block", type: "math_arithmetic", fields: { OP: "ADD" } },
-      { kind: "block", type: "math_arithmetic", fields: { OP: "MINUS" } },
-      { kind: "block", type: "math_arithmetic", fields: { OP: "MULTIPLY" } },
-      { kind: "block", type: "math_arithmetic", fields: { OP: "DIVIDE" } },
-      { kind: "block", type: "math_arithmetic", fields: { OP: "POWER" } },
+      { kind: "label", text: "บวก ลบ คูณ หาร ยกกำลัง" },
+      { kind: "label", text: "วางลงช่องก่อน แล้วลากตัวแปรมาใส่ · ย้ายทั้งบล็อกให้จับที่ ⠿" },
+      { kind: "block", type: "py_arith", fields: { OP: "ADD" } },
+      { kind: "block", type: "py_arith", fields: { OP: "MINUS" } },
+      { kind: "block", type: "py_arith", fields: { OP: "MULTIPLY" } },
+      { kind: "block", type: "py_arith", fields: { OP: "DIVIDE" } },
+      { kind: "block", type: "py_arith", fields: { OP: "POWER" } },
       { kind: "label", text: "หารปัดเศษลง ( // ) และเศษจากการหาร ( % )" },
       { kind: "block", type: "py_intdiv", fields: { OP: "//" } },
       { kind: "block", type: "py_intdiv", fields: { OP: "%" } },
@@ -262,7 +270,7 @@
         <div class="pg-main">
           <div class="pg-wswrap">
             <div class="pg-wsbar">
-              <span>พื้นที่ต่อบล็อก</span><span class="tip">ลากบล็อกไปใส่ช่องว่างเพื่อซ้อนกัน · คลิก ▾ เพื่อเปลี่ยนตัวเลือก</span>
+              <span>พื้นที่ต่อบล็อก</span><span class="tip">ลากบล็อกไปใส่ช่องว่างเพื่อซ้อนกัน · จับที่ ⠿ เพื่อลากทั้งบล็อก · คลิก ▾ เพื่อเปลี่ยนตัวเลือก</span>
               <span class="sp"></span>
               <span class="saved" id="pgSaved"></span>
               <button class="btn sm" type="button" id="pgClear" title="ลบบล็อกทั้งหมด">ล้างบล็อก</button>
