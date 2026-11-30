@@ -82,6 +82,12 @@ Z = np.sin(X) * np.cos(Y)   <span class="c"># z = sin x · cos y</span>
           <p>ฝึกเขียนโปรแกรมจริงผ่าน Google Colab — กดเปิดแล้วเริ่มเขียนได้เลย ไม่ต้องติดตั้งโปรแกรม</p>
           <span class="go">เปิดดู →</span>
         </a>
+        <a class="hcard" href="#playground">
+          <span class="hnum">05</span>
+          <h3>Playground</h3>
+          <p>ฝึกคิดเป็นขั้นตอนด้วยการต่อบล็อก เห็นโค้ด Python ที่ได้ทันที รันและตรวจคำตอบในเบราว์เซอร์</p>
+          <span class="go">เปิดดู →</span>
+        </a>
       </section>`;
 
     const el = document.getElementById("hero3d");
@@ -509,11 +515,15 @@ Z = np.sin(X) * np.cos(Y)   <span class="c"># z = sin x · cos y</span>
   let lastRoute = "";
   function route() {
     const parts = (location.hash.replace(/^#\/?/, "") || "home").split("/");
-    const tab = ["slides", "plan", "docs", "exercises"].includes(parts[0]) ? parts[0] : "home";
+    const tab = ["slides", "plan", "docs", "exercises", "playground"].includes(parts[0]) ? parts[0] : "home";
     document.querySelectorAll(".tab").forEach((t) => {
       const on = t.dataset.tab === tab;
       t.classList.toggle("active", on);
       t.setAttribute("aria-selected", on);
+      if (on && t.parentElement.scrollWidth > t.parentElement.clientWidth) {
+        const tb = t.parentElement;
+        tb.scrollLeft = t.offsetLeft - tb.offsetLeft - (tb.clientWidth - t.offsetWidth) / 2;
+      }
     });
 
     const key = parts.slice(0, 2).join("/");
@@ -523,6 +533,7 @@ Z = np.sin(X) * np.cos(Y)   <span class="c"># z = sin x · cos y</span>
     viewer = null;
     if (reader && reader.io) reader.io.disconnect();
     reader = null;
+    if (window.Playground) window.Playground.unmount();
     if (window.__heroUnmount) { window.__heroUnmount(); window.__heroUnmount = null; }
     window.__heroPending = null;
     app.className = tab === "home" ? "" : "wrap";
@@ -530,6 +541,12 @@ Z = np.sin(X) * np.cos(Y)   <span class="c"># z = sin x · cos y</span>
 
     if (tab === "home") { renderHome(); document.title = `${C.code} ${C.nameTh}`; }
     else if (tab === "plan") { renderPlan(); document.title = `แผนการสอน · ${C.code}`; }
+    else if (tab === "playground") {
+      window.scrollTo({ top: 0, behavior: "instant" });
+      if (parts[1]) { window.Playground.renderEditor(app, C, parts[1], +parts[2] || 1, icon); document.title = `Playground บทที่ ${parseInt(parts[1], 10)} · ${C.code}`; }
+      else { window.Playground.renderList(app, C, seg); document.title = `Playground · ${C.code}`; }
+      return;
+    }
     else if (tab === "exercises") {
       window.scrollTo({ top: 0, behavior: "instant" });
       renderExercises(parts[1]);

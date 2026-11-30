@@ -36,6 +36,13 @@ cp เอกสาร_บทที่_11.pdf docs/doc11.pdf
 ปุ่ม "เปิดใน Colab" บนเว็บลิงก์ไปที่ `https://colab.research.google.com/github/januchit/040213103/blob/main/colab/ExerciseXX.ipynb`
 แก้ไฟล์ .ipynb แล้ว push ขึ้น GitHub ลิงก์จะเปิดเวอร์ชันใหม่ทันที (เพิ่มบทใหม่ให้เพิ่มใน `EXERCISES` ของ `assets/data.js`)
 
+## Playground (block-based coding)
+- `assets/playground-data.js` — โจทย์ บล็อกที่เปิดให้ใช้ และกรณีทดสอบของแต่ละบท (บทที่ยังไม่ทำใส่ `soon: true`)
+- `assets/playground.js` — บล็อก Blockly, ตัวแปลงเป็น Python, หน้าจอ, การรันและตรวจคำตอบ
+- `assets/py-worker.js` — รัน Python ด้วย Pyodide ใน Web Worker (หยุดอัตโนมัติถ้าเกิน 8 วินาที)
+- `assets/vendor/` — Blockly 13.5 และ Pyodide (เก็บไว้ในเว็บเอง ไม่ต้องพึ่ง CDN)
+- งานของนักศึกษาบันทึกอัตโนมัติในเบราว์เซอร์ของตัวเอง (localStorage)
+
 ## เผยแพร่ด้วย GitHub Pages
 Settings → Pages → Source: *Deploy from a branch* → Branch `main` / `(root)`
 
