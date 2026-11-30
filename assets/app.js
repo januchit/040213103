@@ -209,7 +209,7 @@ Z = np.sin(X) * np.cos(Y)   <span class="c"># z = sin x · cos y</span>
     const total = S.reduce((a, s) => a + s.pages, 0);
     const cards = S.map((s) => `
       <a class="deck" href="#slides/${s.id}">
-        <div class="thumb"><img src="slides/ch${s.id}/thumb.jpg" alt="หน้าปกบทที่ ${parseInt(s.id, 10)}" loading="lazy"></div>
+        <div class="thumb"><img src="slides/ch${s.id}/cover.jpg" alt="ภาพปกสไลด์บทที่ ${parseInt(s.id, 10)}" loading="lazy"></div>
         <div class="body">
           <div class="ch">บทที่ ${parseInt(s.id, 10)}</div>
           <div class="tt">${s.title}</div>
@@ -334,7 +334,7 @@ Z = np.sin(X) * np.cos(Y)   <span class="c"># z = sin x · cos y</span>
     const total = D.reduce((a, d) => a + d.pages, 0);
     const cards = D.map((d) => `
       <a class="doccard" href="#docs/${d.id}">
-        <div class="dthumb"><img src="docs/doc${d.id}/thumb.jpg" alt="หน้าแรกเอกสารบทที่ ${parseInt(d.id, 10)}" loading="lazy"></div>
+        <div class="dthumb"><img src="docs/doc${d.id}/cover.jpg" alt="ภาพปกเอกสารบทที่ ${parseInt(d.id, 10)}" loading="lazy"></div>
         <div class="body">
           <div class="ch">บทที่ ${parseInt(d.id, 10)}</div>
           <div class="tt">${d.title}</div>

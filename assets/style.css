@@ -618,3 +618,11 @@ a.pgcard:hover::before { width: 100%; }
 .site-header { z-index: 80; }
 .pg-test .why { margin-top: 4px; color: #8a5a00; }
 .pg-test .sub b { color: var(--red); }
+
+/* ภาพปก 3 มิติ (สไลด์ / เอกสาร) */
+.deck .thumb, .doccard .dthumb { aspect-ratio: 16 / 9; padding: 0; background: #0b0b0c; border-bottom: 0; }
+.doccard .dthumb::after { display: none; }
+.deck .thumb img, .doccard .dthumb img { width: 100%; height: 100%; object-fit: cover; border-radius: 0; box-shadow: none; transition: transform .35s ease; }
+.deck:hover .thumb img, .doccard:hover .dthumb img { transform: scale(1.03); }
+.doc-grid { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+@media (max-width: 640px) { .doc-grid { grid-template-columns: 1fr; } .doccard .en { display: block; } }
