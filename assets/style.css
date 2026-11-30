@@ -613,3 +613,8 @@ a.pgcard:hover::before { width: 100%; }
 .pg-wsbar .sp { display: none; }
 .pg-wsbar .saved { margin-left: auto; }
 @media (max-width: 1180px) { .pg-wsbar .saved { display: none; } .pg-wsbar .btn { margin-left: auto; } }
+
+/* เมนูบล็อกของ Blockly ต้องไม่ลอยทับแถบเมนูด้านบน */
+.site-header { z-index: 80; }
+.pg-test .why { margin-top: 4px; color: #8a5a00; }
+.pg-test .sub b { color: var(--red); }

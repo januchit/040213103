@@ -232,12 +232,15 @@
     return "";
   }
 
+  // คืนค่า { ok, missing: [ค่าที่ยังไม่พบในผลลัพธ์] }
   function evalTest(t, stdout) {
-    if (t.text) return t.text.every((s) => stdout.includes(s));
+    if (t.text) { const missing = t.text.filter((s) => !stdout.includes(s)); return { ok: !missing.length, missing }; }
     const found = (stdout.match(/-?\d+(?:\.\d+)?/g) || []).map(Number);
     let i = 0;
     for (const x of found) if (i < t.nums.length && Math.abs(x - t.nums[i]) < 1e-6) i++;
-    return i === t.nums.length;
+    if (i === t.nums.length) return { ok: true, missing: [] };
+    const missing = t.nums.filter((n) => !found.some((x) => Math.abs(x - n) < 1e-6));
+    return { ok: false, missing: missing.length ? missing : t.nums.slice(i), order: !missing.length };
   }
 
   /* ---------------- หน้า "Playground ทั้งหมด" ---------------- */
@@ -438,13 +441,22 @@
       for (const [i, t] of ex.tests.entries()) {
         const r = await runPython(code, t.input, null);
         if (current !== token) return;
-        const ok = r.ok && evalTest(t, r.stdout);
+        const ev = r.ok ? evalTest(t, r.stdout) : { ok: false };
+        const ok = ev.ok;
         if (ok) pass++;
-        const want = t.text ? t.text.join(", ") : t.nums.join(", ");
+        const want = (t.text || t.nums).join(" และ ");
+        const shown = esc(r.stdout.trim().replace(/\n/g, " ↵ ") || "(ไม่มีผลลัพธ์)");
+        let detail;
+        if (ok) detail = "ผลลัพธ์ถูกต้อง";
+        else if (!r.ok) {
+          const h = hintFor(r.error);
+          detail = `เกิดข้อผิดพลาด: <code>${esc(r.error.split("\n").pop())}</code>${h ? `<div class="why">💡 ${esc(h)}</div>` : ""}`;
+        } else if (ev.order) detail = `ผลลัพธ์ควรมีค่า <code>${esc(want)}</code> ตามลำดับ — ลำดับการแสดงผลยังไม่ถูกต้อง<br>โปรแกรมแสดง <code>${shown}</code>`;
+        else detail = `ผลลัพธ์ควรมีค่า <code>${esc(want)}</code> — <b>ยังไม่พบ ${esc(ev.missing.join(" และ "))}</b><br>โปรแกรมแสดง <code>${shown}</code>`;
         rows.push(`<div class="pg-test ${ok ? "ok" : "bad"}">
           <span class="mk">${ok ? "✓" : "✗"}</span>
           <div><b>กรณีทดสอบที่ ${i + 1}</b> · ข้อมูลป้อนเข้า: <code>${esc(t.input.replace(/\n/g, " ↵ "))}</code>
-          <div class="sub">${ok ? "ผลลัพธ์ถูกต้อง" : r.ok ? `ผลลัพธ์ควรมีค่า <code>${esc(want)}</code> — โปรแกรมแสดง <code>${esc(r.stdout.trim().replace(/\n/g, " ↵ ") || "(ไม่มีผลลัพธ์)")}</code>` : `เกิดข้อผิดพลาด: <code>${esc(r.error.split("\n").pop())}</code>`}</div></div>
+          <div class="sub">${detail}</div></div>
         </div>`);
       }
       const all = pass === ex.tests.length;
