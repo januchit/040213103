@@ -68,16 +68,16 @@ window.COURSE = {
 // สไลด์: เพิ่มบทใหม่ได้โดยวาง PDF ไว้ที่ slides/chXX.pdf และภาพแต่ละหน้าไว้ที่ slides/chXX/p-01.jpg ...
 window.SLIDES = [
   { id: "00", title: "แนะนำรายวิชา", en: "Course Introduction", pages: 17, weeks: "สัปดาห์ 1" },
-  { id: "01", title: "รู้จักคอมพิวเตอร์ Python และ Google Colab", en: "Computers, Python & Colab", pages: 20, weeks: "สัปดาห์ 1" },
-  { id: "02", title: "ตัวแปร ชนิดข้อมูล และ Input/Output", en: "Variables, Data Types, I/O", pages: 21, weeks: "สัปดาห์ 2" },
-  { id: "03", title: "ไลบรารี math และ random", en: "Libraries", pages: 19, weeks: "สัปดาห์ 3" },
-  { id: "04", title: "เงื่อนไข if / elif / else", en: "Conditional Structure", pages: 19, weeks: "สัปดาห์ 4–5" },
-  { id: "05", title: "การวนซ้ำด้วย for", en: "For Loops", pages: 21, weeks: "สัปดาห์ 6" },
-  { id: "06", title: "ลิสต์ (Lists)", en: "Lists", pages: 18, weeks: "สัปดาห์ 7" },
-  { id: "07", title: "การวนซ้ำด้วย while", en: "While Loops", pages: 18, weeks: "สัปดาห์ 8" },
-  { id: "08", title: "ดิกชันนารีและเซต", en: "Dictionaries & Sets", pages: 16, weeks: "สัปดาห์ 9" },
-  { id: "09", title: "ฟังก์ชัน", en: "Functions", pages: 19, weeks: "สัปดาห์ 10–11" },
-  { id: "10", title: "NumPy", en: "Numerical Computing", pages: 21, weeks: "สัปดาห์ 12–13" }
+  { id: "01", title: "รู้จักคอมพิวเตอร์ Python และ Google Colab", en: "Computers, Python & Colab", pages: 20, weeks: "สัปดาห์ 1", examples: 2 },
+  { id: "02", title: "ตัวแปร ชนิดข้อมูล และ Input/Output", en: "Variables, Data Types, I/O", pages: 21, weeks: "สัปดาห์ 2", examples: 11 },
+  { id: "03", title: "ไลบรารี math และ random", en: "Libraries", pages: 19, weeks: "สัปดาห์ 3", examples: 10 },
+  { id: "04", title: "เงื่อนไข if / elif / else", en: "Conditional Structure", pages: 19, weeks: "สัปดาห์ 4–5", examples: 14 },
+  { id: "05", title: "การวนซ้ำด้วย for", en: "For Loops", pages: 21, weeks: "สัปดาห์ 6", examples: 15 },
+  { id: "06", title: "ลิสต์ (Lists)", en: "Lists", pages: 18, weeks: "สัปดาห์ 7", examples: 11 },
+  { id: "07", title: "การวนซ้ำด้วย while", en: "While Loops", pages: 18, weeks: "สัปดาห์ 8", examples: 13 },
+  { id: "08", title: "ดิกชันนารีและเซต", en: "Dictionaries & Sets", pages: 16, weeks: "สัปดาห์ 9", examples: 7 },
+  { id: "09", title: "ฟังก์ชัน", en: "Functions", pages: 19, weeks: "สัปดาห์ 10–11", examples: 14 },
+  { id: "10", title: "NumPy", en: "Numerical Computing", pages: 21, weeks: "สัปดาห์ 12–13", examples: 13 }
 ];
 
 // เอกสารประกอบการสอน: PDF อยู่ที่ docs/docXX.pdf และภาพแต่ละหน้าที่ docs/docXX/p-01.jpg ...

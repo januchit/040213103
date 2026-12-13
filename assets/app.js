@@ -1,6 +1,7 @@
 (function () {
   const C = window.COURSE, S = window.SLIDES, D = window.DOCS || [], X = window.EXERCISES || [];
   const exById = (id) => X.find((x) => x.id === id);
+  const exampleUrl = (id) => `https://colab.research.google.com/github/${window.COLAB_REPO}/blob/main/colab/examples/Examples${id}.ipynb`;
   const colabUrl = (id) => `https://colab.research.google.com/github/${window.COLAB_REPO}/blob/main/colab/Exercise${id}.ipynb`;
   const docById = (id) => D.find((d) => d.id === id);
   const docSrc = (id, p) => `docs/doc${id}/p-${pad(p)}.jpg`;
@@ -208,21 +209,24 @@ Z = np.sin(X) * np.cos(Y)   <span class="c"># z = sin x · cos y</span>
   function renderSlideList() {
     const total = S.reduce((a, s) => a + s.pages, 0);
     const cards = S.map((s) => `
-      <a class="deck" href="#slides/${s.id}">
-        <div class="thumb"><img src="slides/ch${s.id}/cover.jpg" alt="ภาพปกสไลด์บทที่ ${parseInt(s.id, 10)}" loading="lazy"></div>
-        <div class="body">
-          <div class="ch">บทที่ ${parseInt(s.id, 10)}</div>
-          <div class="tt">${s.title}</div>
-          <div class="en">${s.en}</div>
-          <div class="foot"><span>${s.weeks}</span><span>${s.pages} หน้า</span></div>
-        </div>
-      </a>`).join("");
+      <div class="deck">
+        <a class="deck-main" href="#slides/${s.id}">
+          <div class="thumb"><img src="slides/ch${s.id}/cover.jpg" alt="ภาพปกสไลด์บทที่ ${parseInt(s.id, 10)}" loading="lazy"></div>
+          <div class="body">
+            <div class="ch">บทที่ ${parseInt(s.id, 10)}</div>
+            <div class="tt">${s.title}</div>
+            <div class="en">${s.en}</div>
+            <div class="foot"><span>${s.weeks}</span><span>${s.pages} หน้า</span></div>
+          </div>
+        </a>
+        ${s.examples ? `<a class="deck-colab" href="${exampleUrl(s.id)}" target="_blank" rel="noopener" title="เปิดไฟล์ Colab ที่รวมตัวอย่างโค้ดทุกตัวอย่างในสไลด์บทนี้">${icon.play}<span>ตัวอย่างโค้ดใน Colab</span><em>${s.examples}</em></a>` : ""}
+      </div>`).join("");
     app.innerHTML = `
       <div class="page">
         <section class="hero">
           <div class="eyebrow"><b>สไลด์ประกอบการเรียน</b> · ${C.code} · ${C.term}</div>
           <h1>สไลด์รายบท</h1>
-          <p class="en">${S.length} บท · ${total} หน้า — เปิดอ่านบนเว็บได้ทันที หรือดาวน์โหลดเป็น PDF</p>
+          <p class="en">${S.length} บท · ${total} หน้า — เปิดอ่านบนเว็บได้ทันที หรือดาวน์โหลดเป็น PDF · ทุกบทมีไฟล์ Colab รวมตัวอย่างโค้ดจากสไลด์ ให้กดรันตามได้เลย</p>
           ${seg()}
         </section>
         <div class="slide-grid">${cards}</div>
@@ -249,6 +253,7 @@ Z = np.sin(X) * np.cos(Y)   <span class="c"># z = sin x · cos y</span>
             <div class="viewer-title"><div class="ch">บทที่ ${parseInt(id, 10)} · ${s.weeks}</div><h1>${s.title}</h1></div>
           </div>
           <div class="btns">
+            ${s.examples ? `<a class="btn colab" href="${exampleUrl(id)}" target="_blank" rel="noopener">${icon.play}ตัวอย่างโค้ดใน Colab</a>` : ""}
             <button class="btn" type="button" id="fs">${icon.full}เต็มจอ</button>
             <a class="btn primary" href="slides/ch${id}.pdf" download>${icon.dl}ดาวน์โหลด PDF</a>
           </div>

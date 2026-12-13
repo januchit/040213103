@@ -43,6 +43,10 @@ cp เอกสาร_บทที่_11.pdf docs/doc11.pdf
 - `assets/vendor/` — Blockly 13.5 และ Pyodide (เก็บไว้ในเว็บเอง ไม่ต้องพึ่ง CDN)
 - งานของนักศึกษาบันทึกอัตโนมัติในเบราว์เซอร์ของตัวเอง (localStorage)
 
+## ตัวอย่างโค้ดจากสไลด์ (Colab)
+`colab/examples/ExamplesXX.ipynb` รวมโค้ดทุกกล่อง "Code" ในสไลด์บทนั้น เรียงตามหน้า
+ปุ่ม "ตัวอย่างโค้ดใน Colab" อยู่บนการ์ดในแท็บสไลด์ และในหน้าอ่านสไลด์ (จำนวนตัวอย่างอยู่ที่ `examples` ใน `SLIDES`)
+
 ## เผยแพร่ด้วย GitHub Pages
 Settings → Pages → Source: *Deploy from a branch* → Branch `main` / `(root)`
 
