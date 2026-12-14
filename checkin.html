@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>เช็คชื่อ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --blue: #C1132F; --blue-dark: #9E0F26; --ink: #1A1A1A; --gray: #6B6B6B; --line: #E6E6E6; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font-family: "IBM Plex Sans Thai", system-ui, sans-serif; color: var(--ink); background: #F6F6F6; display: flex; flex-direction: column; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 28px; background: #fff; border-bottom: 1px solid var(--line); }
+  .brand { display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; }
+  .logo { width: 42px; height: 42px; border-radius: 10px; background: var(--blue); color: #fff; display: grid; place-items: center; font-weight: 700; }
+  .brand b { color: var(--blue); }
+  .brand small { display: block; color: var(--gray); font-size: 13px; }
+  .clock { font-variant-numeric: tabular-nums; text-align: right; }
+  .clock .t { font-size: 30px; font-weight: 600; letter-spacing: .5px; }
+  .clock .d { font-size: 14px; color: var(--gray); }
+  main { flex: 1; display: grid; place-items: center; padding: 28px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 10px 40px rgba(120,20,30,.08); padding: 36px 44px; text-align: center; width: min(760px, 100%); }
+  .eyebrow { color: var(--blue); font-weight: 600; font-size: 15px; letter-spacing: .3px; }
+  h1 { margin: 6px 0 4px; font-size: clamp(26px, 4vw, 40px); }
+  .sub { color: var(--gray); font-size: 17px; }
+  .qr { margin: 26px auto 18px; width: min(62vh, 100%); aspect-ratio: 1; background: #fff; padding: 14px; border: 1px solid var(--line); border-radius: 12px; }
+  .qr svg { width: 100%; height: 100%; display: block; }
+  .remain { font-size: 18px; }
+  .remain b { color: var(--blue); font-variant-numeric: tabular-nums; }
+  .bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin: 14px auto 0; width: min(420px, 100%); }
+  .bar i { display: block; height: 100%; background: var(--blue); }
+  .closed .icon { width: 84px; height: 84px; margin: 6px auto 14px; border-radius: 50%; background: #F7E1E4; color: var(--blue); display: grid; place-items: center; }
+  .next { margin-top: 18px; padding: 14px 18px; background: #F6F6F6; border-radius: 12px; font-size: 16px; }
+  .note { margin-top: 18px; color: var(--gray); font-size: 13.5px; }
+  .btn { font: inherit; font-size: 14px; border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+  .btn:hover { border-color: var(--blue); color: var(--blue); }
+  @media (max-width: 640px) { header { padding: 12px 16px; } .brand small { display: none; } .clock .t { font-size: 22px; } .card { padding: 26px 18px; } main { padding: 14px; } }
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="./"><span class="logo">{ }</span><span><b id="bCode"></b> เช็คชื่อ<small id="bName"></small></span></a>
+  <div class="clock"><div class="t" id="clk">--:--:--</div><div class="d" id="day"></div></div>
+</header>
+<main><div class="card" id="card"></div></main>
+
+<script src="assets/vendor/qrcode.js"></script>
+<script src="assets/checkin-config.js?v=7"></script>
+<script>
+(function () {
+  const C = window.CHECKIN, TZ = C.timeZone;
+  const DAYS = ["อาทิตย์", "จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์"];
+  const MONTHS = ["มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน", "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"];
+  const card = document.getElementById("card");
+  const COURSE = `${C.courseCode || ""} ${C.courseName || ""}`.trim();
+  document.title = "เช็คชื่อ · " + COURSE;
+  document.getElementById("bCode").textContent = C.courseCode || "";
+  document.getElementById("bName").textContent = [C.courseName, C.courseNameEn].filter(Boolean).join(" · ");
+  const dot = (hm) => hm.replace(":", ".");
+  const SCHEDULE = C.sections.map((x) => `ตอนเรียน ${x.sec}: ${DAYS[x.day]} ${dot(x.start)}–${dot(x.end)} น.`).join(" · ");
+
+  // เวลาไทยเสมอ ไม่ขึ้นกับการตั้งเวลาของเครื่อง
+  function parts(d) {
+    const f = new Intl.DateTimeFormat("en-GB", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", weekday: "short", hourCycle: "h23" })
+      .formatToParts(d).reduce((a, x) => (a[x.type] = x.value, a), {});
+    const wd = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 }[f.weekday];
+    return { ymd: `${f.year}-${f.month}-${f.day}`, y: +f.year, m: +f.month, d: +f.day, hm: `${f.hour}:${f.minute}`, hms: `${f.hour}:${f.minute}:${f.second}`, wd };
+  }
+  const toMin = (hm) => { const [h, m] = hm.split(":").map(Number); return h * 60 + m; };
+  const isClassDate = (ymd) => !(C.termStart && ymd < C.termStart) && !(C.termEnd && ymd > C.termEnd) && C.skipDates.indexOf(ymd) < 0;
+  const thaiDate = (p) => `วัน${DAYS[p.wd]}ที่ ${p.d} ${MONTHS[p.m - 1]} ${p.y + 543}`;
+
+  function current(p) {
+    if (!isClassDate(p.ymd)) return null;
+    return C.sections.find((s) => s.day === p.wd && p.hm >= s.start && p.hm < s.end) || null;
+  }
+  function nextClass(now) {
+    for (let k = 0; k < 400; k++) {
+      const d = new Date(now.getTime() + k * 864e5), p = parts(d);
+      if (!isClassDate(p.ymd)) continue;
+      const list = C.sections.filter((s) => s.day === p.wd && (k > 0 || s.start > parts(now).hm)).sort((a, b) => a.start < b.start ? -1 : 1);
+      if (list.length) return { p, s: list[0], k };
+    }
+    return null;
+  }
+
+  function qrSvg(text) {
+    const q = qrcode(0, "M"); q.addData(text); q.make();
+    const n = q.getModuleCount(), m = 2; let path = "";
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) path += `M${c + m},${r + m}h1v1h-1z`;
+    return `<svg viewBox="0 0 ${n + 2 * m} ${n + 2 * m}" shape-rendering="crispEdges" role="img" aria-label="QR Code เช็คชื่อ"><rect width="100%" height="100%" fill="#fff"/><path d="${path}" fill="#111"/></svg>`;
+  }
+
+  // กุญแจของอาจารย์: มาจากลิงก์ #k=... แล้วจำไว้ในเครื่องนี้ (ลบออกจากแถบที่อยู่เพื่อไม่ให้ติดหน้าจอ)
+  let TKEY = "";
+  try { TKEY = localStorage.getItem("checkinKey") || ""; } catch (e) {}
+  function readKey() {
+    const hm = location.hash.match(/k=([A-Za-z0-9]+)/);
+    if (!hm) return;
+    TKEY = hm[1]; api.denied = false; api.at = 0; shown = "";
+    try { localStorage.setItem("checkinKey", TKEY); } catch (e) {}
+    history.replaceState(null, "", location.pathname);
+  }
+  window.addEventListener("hashchange", readKey);
+
+  // ขอลิงก์ QR ประจำคาบจาก Apps Script (Web app) — ได้เฉพาะในช่วงเวลาเรียน และเมื่อกุญแจถูกต้อง
+  const api = { key: "", url: "", at: 0, busy: false, err: false, denied: false };
+  function fetchLink(s, p) {
+    const key = s.sec + "@" + p.ymd, age = Date.now() - api.at;
+    if (api.busy || (api.key === key && api.url && age < 5 * 60e3) || (api.key === key && !api.url && age < 20e3)) return;
+    api.busy = true;
+    fetch(C.apiUrl + (C.apiUrl.indexOf("?") < 0 ? "?" : "&") + "k=" + encodeURIComponent(TKEY) + "&t=" + Date.now(), { cache: "no-store" })
+      .then((r) => r.json())
+      .then((j) => { api.key = key; api.at = Date.now(); api.err = false; api.denied = !!j.denied; api.url = (j.open && j.sec === s.sec) ? j.url : ""; })
+      .catch(() => { api.key = key; api.at = Date.now(); api.err = true; api.url = ""; })
+      .finally(() => { api.busy = false; shown = ""; });
+  }
+
+  let shown = "";
+  readKey();
+  function render() {
+    const now = new Date(), p = parts(now);
+    document.getElementById("clk").textContent = p.hms;
+    document.getElementById("day").textContent = thaiDate(p);
+    const s = current(p);
+    if (s && C.apiUrl && TKEY && !api.denied) fetchLink(s, p);
+    const url = s && api.key === s.sec + "@" + p.ymd ? api.url : "";
+    const key = s ? "open-" + s.sec + "-" + url + "-" + api.err + "-" + api.denied : "closed-" + p.ymd + "-" + p.hm.slice(0, 4);
+
+    if (s) {
+      const left = toMin(s.end) - toMin(p.hm), total = toMin(s.end) - toMin(s.start);
+      if (shown !== key) {
+        shown = key;
+        card.className = "card";
+        card.innerHTML = !C.apiUrl
+          ? `<div class="eyebrow">ตอนเรียน ${s.sec}</div><h1>ยังไม่ได้ตั้งค่า</h1><div class="sub">ใส่ apiUrl (Web app URL ของ Apps Script) ในไฟล์ assets/checkin-config.js</div>`
+          : (!TKEY || api.denied)
+          ? `<div class="eyebrow">ตอนเรียน ${s.sec} · ${DAYS[s.day]} ${s.start}–${s.end} น.</div><h1>QR Code แสดงบนจอในห้องเรียนเท่านั้น</h1><div class="sub">สแกน QR Code จากจอหน้าห้องเรียนเพื่อเช็คชื่อ</div>`
+          : !url
+          ? `<div class="eyebrow">ตอนเรียน ${s.sec} · ห้อง ${s.room}</div><h1>${api.err ? "เชื่อมต่อระบบเช็คชื่อไม่ได้" : "กำลังเปิดเช็คชื่อ…"}</h1><div class="sub">${api.err ? "ตรวจการเชื่อมต่ออินเทอร์เน็ต ระบบจะลองใหม่อัตโนมัติ" : "กำลังสร้าง QR Code ประจำคาบ รอสักครู่"}</div>`
+          : `<div class="eyebrow">กำลังเปิดเช็คชื่อ · ห้อง ${s.room}</div>
+             <h1>ตอนเรียน ${s.sec}</h1>
+             <div class="sub">${DAYS[s.day]} ${s.start}–${s.end} น. · สแกนด้วยมือถือ แล้วลงชื่อเข้าใช้ด้วยบัญชีมหาวิทยาลัย</div>
+             <div class="qr">${qrSvg(url)}</div>
+             <div class="remain">ปิดรับในอีก <b id="left"></b></div>
+             <div class="bar"><i id="bar"></i></div>
+             <div class="note">QR นี้ใช้ได้เฉพาะคาบนี้ · กรอกชื่อ-นามสกุล และรหัสนักศึกษา ระบบบันทึกเวลาที่กรอกโดยอัตโนมัติ<br><button class="btn" id="fs" type="button">เต็มจอ</button></div>`;
+        const fs = document.getElementById("fs");
+        if (fs) fs.onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+      }
+      const l = document.getElementById("left");
+      if (l) { l.textContent = left >= 60 ? `${Math.floor(left / 60)} ชม. ${left % 60} นาที` : `${left} นาที`; document.getElementById("bar").style.width = (left / total * 100) + "%"; }
+      return;
+    }
+
+    if (shown === key) return;
+    shown = key;
+    const n = nextClass(now);
+    const when = n ? (n.k === 0 ? "วันนี้" : n.k === 1 ? "พรุ่งนี้" : thaiDate(n.p)) : "";
+    card.className = "card closed";
+    card.innerHTML = `
+      <div class="icon"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+      <div class="eyebrow">${COURSE}</div>
+      <h1>ไม่อยู่ในช่วงเวลาเรียน</h1>
+      <div class="sub">QR Code สำหรับเช็คชื่อจะแสดงเฉพาะในช่วงเวลาเรียนเท่านั้น</div>
+      ${n ? `<div class="next">คาบถัดไป: <b>ตอนเรียน ${n.s.sec}</b> · ${when} เวลา ${n.s.start}–${n.s.end} น. ห้อง ${n.s.room}</div>` : ""}
+      <div class="note">${SCHEDULE}</div>`;
+  }
+  render();
+  setInterval(render, 1000);
+})();
+</script>
+</body>
+</html>
